@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FitPro Gym Management System</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Logging library -->
+    <script src="https://unpkg.com/loglevel/dist/loglevel.min.js"></script>
+    <!-- Firebase (compat builds for simplicity in vanilla JS) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="app-sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-logo">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="40" height="40" rx="10" fill="url(#gradient)"/>
+              <path d="M12 20C12 17.5 13 15 15 15C17 15 18 17.5 18 20C18 22.5 17 25 15 25C13 25 12 22.5 12 20Z" fill="white"/>
+              <path d="M22 20C22 17.5 23 15 25 15C27 15 28 17.5 28 20C28 22.5 27 25 25 25C23 25 22 22.5 22 20Z" fill="white"/>
+              <rect x="18" y="18" width="4" height="4" fill="white"/>
+              <defs>
+                <linearGradient id="gradient" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FF6B6B"/>
+                  <stop offset="1" stop-color="#FF8E53"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">FitPro Gym</span>
+            <span class="brand-subtitle">Management System</span>
+          </div>
+        </div>
+        <nav class="nav" id="nav">
+          <button class="nav-item active" data-target="view-login">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M13.8 12H3"/>
+            </svg>
+            <span>Login</span>
+          </button>
+          <button class="nav-item" data-target="view-admin" data-role="admin">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/>
+              <rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-target="view-member" data-role="member">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>My Account</span>
+          </button>
+          <button class="nav-item" data-target="view-user" data-role="user">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+            <span>Search</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="user-info">
+            <div class="user-avatar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div class="user-details">
+              <span id="current-user-label" class="user-name">Not signed in</span>
+              <span id="role-pill" class="user-role">Guest</span>
+            </div>
+          </div>
+          <button id="btn-logout" class="btn-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <main class="app-main">
+        <header class="app-header">
+          <div class="header-primary">
+            <h1>Gym Management System</h1>
+            <p class="header-subtitle">
+              Complete solution for managing members, billing, and fitness programs
+            </p>
+          </div>
+          <div class="header-actions">
+            <div class="header-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+              </svg>
+              <input
+                type="search"
+                placeholder="Search members, bills, plans..."
+                aria-label="Quick search"
+              />
+            </div>
+            <button class="btn-icon-only">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="app-content">
+          <!-- Login View -->
+          <section id="view-login" class="view active">
+            <div class="login-container">
+              <div class="login-card">
+                <div class="login-header">
+                  <h2>Welcome Back</h2>
+                  <p>Sign in to access your gym management dashboard</p>
+                </div>
+                <form id="form-login" class="auth-form">
+                  <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <div class="input-with-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="m2 7 10 7 10-7"/>
+                      </svg>
+                      <input
+                        type="email"
+                        id="login-email"
+                        placeholder="your@email.com"
+                        required
+                        autocomplete="email"
+                      />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="input-with-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      </svg>
+                      <input
+                        type="password"
+                        id="login-password"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                      />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="login-role">Login As</label>
+                    <select id="login-role" required class="select-input">
+                      <option value="admin">Admin / Staff</option>
+                      <option value="member">Gym Member</option>
+                      <option value="user">Guest / Read-only</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn-primary btn-large">
+                    <span>Sign In</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                  </button>
+                  <div class="form-footer">
+                    <p>Don't have an account? 
+                      <button type="button" class="link-btn" id="btn-show-signup">Sign up here</button>
+                    </p>
+                  </div>
+                </form>
+                
+                <form id="form-signup" class="auth-form" style="display: none;">
+                  <div class="login-header">
+                    <h2>Create Account</h2>
+                    <p>Join our gym management system</p>
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-name">Full Name</label>
+                    <input type="text" id="signup-name" placeholder="John Doe" />
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-email">Email Address</label>
+                    <input
+                      type="email"
+                      id="signup-email"
+                      placeholder="your@email.com"
+                      required
+                      autocomplete="email"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <input
+                      type="password"
+                      id="signup-password"
+                      placeholder="Minimum 6 characters"
+                      required
+                      autocomplete="new-password"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-password-confirm">Confirm Password</label>
+                    <input
+                      type="password"
+                      id="signup-password-confirm"
+                      placeholder="Re-enter password"
+                      required
+                      autocomplete="new-password"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="signup-role">Account Type</label>
+                    <select id="signup-role" required class="select-input">
+                      <option value="member">Gym Member</option>
+                      <option value="user">Guest / Read-only</option>
+                      <option value="admin">Admin / Staff</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn-primary btn-large">
+                    <span>Create Account</span>
+                  </button>
+                  <div class="form-footer">
+                    <p>Already have an account? 
+                      <button type="button" class="link-btn" id="btn-show-login">Sign in here</button>
+                    </p>
+                  </div>
+                </form>
+              </div>
+              
+              <div class="login-features">
+                <div class="feature-card">
+                  <div class="feature-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                      <circle cx="9" cy="7" r="4"/>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                  </div>
+                  <h3>Member Management</h3>
+                  <p>Track members, packages, and attendance seamlessly</p>
+                </div>
+                <div class="feature-card">
+                  <div class="feature-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                    </svg>
+                  </div>
+                  <h3>Billing & Payments</h3>
+                  <p>Digital receipts and automated payment reminders</p>
+                </div>
+                <div class="feature-card">
+                  <div class="feature-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="12" y1="1" x2="12" y2="23"/>
+                      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                  </div>
+                  <h3>Supplements & Diet</h3>
+                  <p>Manage inventory and personalized nutrition plans</p>
+                </div>
+                <div class="feature-card">
+                  <div class="feature-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/>
+                      <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                  </div>
+                  <h3>Reports & Analytics</h3>
+                  <p>Export data and gain insights with detailed reports</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Admin View -->
+          <section id="view-admin" class="view">
+            <div class="view-header">
+              <h2>Admin Console</h2>
+              <p class="muted">
+                Manage members, receipts, notifications, and exports.
+              </p>
+            </div>
+            <div class="tabs" data-tabs="admin-tabs">
+              <button class="tab active" data-tab="admin-members">
+                Members
+              </button>
+              <button class="tab" data-tab="admin-billing">Billing</button>
+              <button class="tab" data-tab="admin-notifications">
+                Notifications
+              </button>
+              <button class="tab" data-tab="admin-reports">Reports</button>
+              <button class="tab" data-tab="admin-supplements">
+                Supplements
+              </button>
+              <button class="tab" data-tab="admin-diet">Diet Details</button>
+            </div>
+
+            <div class="tab-panels">
+              <!-- Members tab -->
+              <div
+                class="tab-panel active"
+                id="admin-members"
+                data-panel="admin-members"
+              >
+                <div class="grid-2">
+                  <form id="form-member" class="card form">
+                    <h3>Add / Update Member</h3>
+                    <input type="hidden" id="member-id" />
+                    <label class="field">
+                      <span>Full Name</span>
+                      <input type="text" id="member-name" required />
+                    </label>
+                    <label class="field">
+                      <span>Email</span>
+                      <input type="email" id="member-email" required />
+                    </label>
+                    <label class="field">
+                      <span>Phone</span>
+                      <input type="tel" id="member-phone" required />
+                    </label>
+                    <label class="field">
+                      <span>Membership Package</span>
+                      <select id="member-package">
+                        <option value="">Select Package</option>
+                        <option value="Basic - Monthly">Basic - Monthly (₹999/month)</option>
+                        <option value="Standard - Monthly">Standard - Monthly (₹1,499/month)</option>
+                        <option value="Premium - Monthly">Premium - Monthly (₹2,499/month)</option>
+                        <option value="Basic - Quarterly">Basic - Quarterly (₹2,799/3 months)</option>
+                        <option value="Standard - Quarterly">Standard - Quarterly (₹4,299/3 months)</option>
+                        <option value="Premium - Quarterly">Premium - Quarterly (₹6,999/3 months)</option>
+                        <option value="Basic - Annual">Basic - Annual (₹9,999/year)</option>
+                        <option value="Standard - Annual">Standard - Annual (₹14,999/year)</option>
+                        <option value="Premium - Annual">Premium - Annual (₹24,999/year)</option>
+                        <option value="Personal Training">Personal Training Add-on</option>
+                      </select>
+                    </label>
+                    <div class="form-row">
+                      <button type="submit" class="btn-primary">
+                        Save Member
+                      </button>
+                      <button
+                        type="button"
+                        id="btn-member-reset"
+                        class="btn-secondary btn-ghost"
+                      >
+                        Reset
+                      </button>
+                    </div>
+                  </form>
+
+                  <div class="card">
+                    <div class="card-header">
+                      <h3>Members</h3>
+                      <input
+                        type="search"
+                        id="search-members"
+                        placeholder="Search by name or email…"
+                      />
+                    </div>
+                    <div
+                      id="members-list"
+                      class="table-scroll"
+                      aria-label="Members list"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Billing tab -->
+              <div
+                class="tab-panel"
+                id="admin-billing"
+                data-panel="admin-billing"
+              >
+                <div class="grid-2">
+                  <form id="form-bill" class="card form">
+                    <h3>Create Bill</h3>
+                    <label class="field">
+                      <span>Member</span>
+                      <select id="bill-member" required></select>
+                    </label>
+                    <label class="field">
+                      <span>Amount</span>
+                      <input
+                        type="number"
+                        id="bill-amount"
+                        step="0.01"
+                        required
+                      />
+                    </label>
+                    <label class="field">
+                      <span>Due Date</span>
+                      <input type="date" id="bill-due" required />
+                    </label>
+                    <label class="field checkbox">
+                      <input type="checkbox" id="bill-paid" />
+                      <span>Mark as paid</span>
+                    </label>
+                    <button type="submit" class="btn-primary full">
+                      Create Bill &amp; Notify
+                    </button>
+                  </form>
+
+                  <div class="card">
+                    <div class="card-header">
+                      <h3>Recent Bills</h3>
+                    </div>
+                    <div
+                      id="bills-list"
+                      class="table-scroll"
+                      aria-label="Bills list"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Notifications tab -->
+              <div
+                class="tab-panel"
+                id="admin-notifications"
+                data-panel="admin-notifications"
+              >
+                <div class="grid-2">
+                  <form id="form-monthly-notifications" class="card form">
+                    <h3>Monthly Fee Notifications</h3>
+                    <p class="muted">
+                      Generate upcoming fee notifications for all active
+                      members. This simulates a monthly job.
+                    </p>
+                    <label class="field">
+                      <span>Month</span>
+                      <input
+                        type="month"
+                        id="notif-month"
+                        required
+                      />
+                    </label>
+                    <button type="submit" class="btn-primary">
+                      Generate Notifications
+                    </button>
+                  </form>
+
+                  <div class="card">
+                    <div class="card-header">
+                      <h3>Latest Notifications</h3>
+                    </div>
+                    <div
+                      id="notifications-list"
+                      class="table-scroll"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reports tab -->
+              <div
+                class="tab-panel"
+                id="admin-reports"
+                data-panel="admin-reports"
+              >
+                <div class="grid-2 single-wide">
+                  <div class="card form">
+                    <h3>Export Reports</h3>
+                    <p class="muted">
+                      Export billing data to CSV for accounting, audits, or
+                      offline analysis.
+                    </p>
+                    <label class="field">
+                      <span>Date range (optional)</span>
+                      <div class="form-row">
+                        <input type="date" id="report-from" />
+                        <input type="date" id="report-to" />
+                      </div>
+                    </label>
+                    <button
+                      id="btn-export-bills"
+                      type="button"
+                      class="btn-primary"
+                    >
+                      Export Bills CSV
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Supplements tab -->
+              <div
+                class="tab-panel"
+                id="admin-supplements"
+                data-panel="admin-supplements"
+              >
+                <div class="grid-2">
+                  <form id="form-supplement" class="card form">
+                    <h3>Supplement Store</h3>
+                    <label class="field">
+                      <span>Name</span>
+                      <input type="text" id="supp-name" required />
+                    </label>
+                    <label class="field">
+                      <span>Price</span>
+                      <input
+                        type="number"
+                        id="supp-price"
+                        step="0.01"
+                        required
+                      />
+                    </label>
+                    <label class="field">
+                      <span>Description</span>
+                      <textarea
+                        id="supp-description"
+                        rows="3"
+                        required
+                      ></textarea>
+                    </label>
+                    <label class="field checkbox">
+                      <input type="checkbox" id="supp-instock" checked />
+                      <span>In stock</span>
+                    </label>
+                    <button type="submit" class="btn-primary">Save Item</button>
+                  </form>
+
+                  <div class="card">
+                    <div class="card-header">
+                      <h3>Store Inventory</h3>
+                    </div>
+                    <div
+                      id="supplements-list"
+                      class="table-scroll"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Diet tab -->
+              <div
+                class="tab-panel"
+                id="admin-diet"
+                data-panel="admin-diet"
+              >
+                <div class="grid-2">
+                  <form id="form-diet" class="card form">
+                    <h3>Diet Details</h3>
+                    <label class="field">
+                      <span>Member (optional)</span>
+                      <select id="diet-member">
+                        <option value="">General plan</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span>Plan Title</span>
+                      <input type="text" id="diet-title" required />
+                    </label>
+                    <label class="field">
+                      <span>Details</span>
+                      <textarea
+                        id="diet-details"
+                        rows="5"
+                        placeholder="Breakfast, Lunch, Dinner, Snacks…"
+                        required
+                      ></textarea>
+                    </label>
+                    <button type="submit" class="btn-primary">
+                      Save Diet Plan
+                    </button>
+                  </form>
+
+                  <div class="card">
+                    <div class="card-header">
+                      <h3>Diet Library</h3>
+                    </div>
+                    <div id="diet-list" class="table-scroll"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Member View -->
+          <section id="view-member" class="view">
+            <div class="view-header">
+              <h2>Member Dashboard</h2>
+              <p class="muted">
+                View your bills, receipts, and notifications in one place.
+              </p>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Your Bills</h3>
+                </div>
+                <div
+                  id="member-bills-list"
+                  class="table-scroll"
+                ></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <h3>Notifications</h3>
+                </div>
+                <div
+                  id="member-notifications-list"
+                  class="table-scroll"
+                ></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- User View -->
+          <section id="view-user" class="view">
+            <div class="view-header">
+              <h2>Records Explorer</h2>
+              <p class="muted">
+                Search members and receipts with read-only access.
+              </p>
+            </div>
+            <div class="grid-2 single-wide">
+              <form id="form-search-records" class="card form">
+                <h3>Search Records</h3>
+                <label class="field">
+                  <span>By email</span>
+                  <input
+                    type="email"
+                    id="search-email"
+                    placeholder="member@example.com"
+                    required
+                  />
+                </label>
+                <button type="submit" class="btn-primary">
+                  Search
+                </button>
+              </form>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Search Result</h3>
+                </div>
+                <div id="search-result" class="table-scroll"></div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+  </html>
+
+
